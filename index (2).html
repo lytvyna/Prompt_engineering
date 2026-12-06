@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<script>window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='background:#fbe4e2;color:#b83a32;padding:10px 14px;font:14px sans-serif';d.textContent='Script error: '+e.message+' (line '+e.lineno+')';if(document.body){document.body.prepend(d)}else{document.addEventListener('DOMContentLoaded',function(){document.body.prepend(d)})}})</script>
+<title>Prompt Engineering Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--ink:#16203a;--mut:#5b6785;--line:#d3d9e8;--acc:#3a56d4;--accs:#e3e8fb;--ok:#177a52;--oks:#dff3ea;--bad:#b83a32;--bads:#fbe4e2;--c0:#3a56d4;--c1:#c2410c;--c2:#0f766e;--c3:#9333ea;--c4:#b45309;--c5:#be185d;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope","Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.hw{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:1.1rem;margin:0}
+#total{font-weight:800;font-size:1.1rem;color:var(--acc)}
+main{max-width:760px;margin:auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+h2{margin:0 0 4px;font-size:1.25rem}
+.sub{color:var(--mut);margin:0 0 16px;font-size:.92rem}
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.tf .opt{width:auto;min-width:96px;text-align:center}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--accs)}
+.opt.ok{border-color:var(--ok);background:var(--oks)}
+.opt.bad{border-color:var(--bad);background:var(--bads)}
+.fb{font-size:.88rem;margin-top:6px;color:var(--mut)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.res{font-weight:700}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--bg);border:1.5px dashed var(--line);border-radius:10px;margin-bottom:14px;min-height:56px}
+.tile{font:inherit;font-weight:700;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 14px;cursor:grab}
+.tile.picked{outline:3px solid var(--ink)}
+.tile.used{display:none}
+.gs{line-height:2.6;padding:6px 0;border-top:1px solid var(--line)}
+.blank{display:inline-flex;align-items:center;justify-content:center;min-width:120px;height:36px;vertical-align:middle;border:2px dashed var(--mut);border-radius:6px;margin:0 4px;padding:0 8px;font-weight:700;cursor:pointer}
+.blank.over{border-color:var(--acc);background:var(--accs)}
+.blank.filled{border-style:solid;border-color:var(--acc);background:var(--accs)}
+.blank.ok{border-color:var(--ok);background:var(--oks);color:var(--ok)}
+.blank.bad{border-color:var(--bad);background:var(--bads);color:var(--bad)}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.mt .opt{font-size:.93rem;border-width:2.5px}
+.mt .opt.c0{border-color:var(--c0)}.mt .opt.c1{border-color:var(--c1)}.mt .opt.c2{border-color:var(--c2)}.mt .opt.c3{border-color:var(--c3)}.mt .opt.c4{border-color:var(--c4)}.mt .opt.c5{border-color:var(--c5)}
+.mt .opt.pick{background:#fff3bf;border-color:#16203a;box-shadow:0 0 0 3px rgba(22,32,58,.18)}
+.mt .opt.c0{background:#e3e8fb}.mt .opt.c1{background:#fde8dc}.mt .opt.c2{background:#d9f0ec}.mt .opt.c3{background:#f0e3fc}.mt .opt.c4{background:#fbecd5}.mt .opt.c5{background:#fbe0ec}
+.nb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800;font-size:.8rem;margin-right:8px;vertical-align:middle}
+.nb.c0{background:var(--c0)}.nb.c1{background:var(--c1)}.nb.c2{background:var(--c2)}.nb.c3{background:var(--c3)}.nb.c4{background:var(--c4)}.nb.c5{background:var(--c5)}
+.mt .opt.ok{border-color:var(--ok);background:var(--oks)}.mt .opt.bad{border-color:var(--bad);background:var(--bads)}
+@media (max-width:560px){.mt{grid-template-columns:1fr}.blank{min-width:96px}}
+h1,h2,h3{font-family:"Space Grotesk","Manrope",system-ui,sans-serif}
+.pb{max-width:760px;margin:10px auto 0;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+#pbi{height:100%;width:0;background:#177a52;transition:width .4s}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#16203a;color:#fff;border-radius:18px;padding:22px 24px;margin-bottom:20px;overflow:hidden}
+.hero h2{font-size:1.75rem;margin:0 0 8px;color:#fff;line-height:1.15}
+.hero p{margin:0;color:#b9c4e6}
+.hero svg{flex:none;width:230px;height:auto}
+section{position:relative;border-top:5px solid var(--acc);box-shadow:0 6px 18px rgba(22,32,58,.07)}
+section h2{color:var(--acc);padding-right:56px}
+section::after{content:"";position:absolute;top:18px;right:18px;width:44px;height:44px;background-repeat:no-repeat;background-size:contain}
+#tf{--acc:#3a56d4;--accs:#e3e8fb}
+#mc{--acc:#0f766e;--accs:#d9f0ec}
+#gf{--acc:#7e22ce;--accs:#efe2fb}
+#mt{--acc:#c2410c;--accs:#fde8dc}
+#cw{--acc:#be185d;--accs:#fbe0ec}
+#tf::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%233a56d4' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 14l7 7 12-13M30 14l12 12M42 14L30 26M6 38h36'/></svg>")}
+#mc::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%230f766e' stroke-width='3.5' stroke-linecap='round'><circle cx='9' cy='11' r='4'/><circle cx='9' cy='24' r='4'/><circle cx='9' cy='37' r='4'/><path d='M20 11h22M20 24h22M20 37h22'/></svg>")}
+#gf::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%237e22ce' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'><path d='M10 12H4v24h6M38 12h6v24h-6M16 24h16' stroke-dasharray='4 5'/></svg>")}
+#mt::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23c2410c' stroke-width='3.5' stroke-linecap='round'><circle cx='10' cy='12' r='5'/><circle cx='10' cy='36' r='5'/><circle cx='38' cy='12' r='5'/><circle cx='38' cy='36' r='5'/><path d='M15 13l18 22M15 35l18-22'/></svg>")}
+#cw::after{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23be185d' stroke-width='3.5' stroke-linecap='round'><rect x='6' y='6' width='36' height='36' rx='4'/><path d='M18 6v36M30 6v36M6 18h36M6 30h36'/></svg>")}
+@media (max-width:560px){.hero{flex-direction:column;align-items:flex-start}.hero svg{width:100%;max-width:240px}}
+.mt{gap:18px 14px;align-items:start}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.mh{font-weight:700;color:var(--acc);font-size:.95rem}
+.gw{overflow-x:auto;padding-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;min-width:450px}
+.cwc{position:relative;aspect-ratio:1}
+.cwc input{width:100%;height:100%;padding:0;text-align:center;font:inherit;font-weight:800;font-size:1rem;text-transform:uppercase;border:1.5px solid var(--mut);border-radius:4px;background:var(--card);color:var(--ink)}
+.cwc input:focus{outline:3px solid var(--acc);outline-offset:0;background:var(--accs)}
+.cwc input.ok{border-color:var(--ok);background:var(--oks)}
+.cwc input.bad{border-color:var(--bad);background:var(--bads)}
+.cwc i{position:absolute;top:1px;left:3px;font:700 9px/1 inherit;font-style:normal;color:var(--mut);pointer-events:none}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:14px}
+.clues h3{margin:0 0 4px;font-size:1rem}
+.cl{display:block;background:none;border:0;text-align:left;font:inherit;font-size:.92rem;color:inherit;padding:4px 0;cursor:pointer}
+.cl:hover{color:var(--acc)}
+@media (max-width:560px){.clues{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:16px;color:#b83a32;font-family:sans-serif">JavaScript is turned off, so the questions cannot load. Open this page in your phone’s browser.</p></noscript>
+<header><div class="hw"><h1>Prompt Engineering Quiz</h1><div id="total">0 / 0</div></div><div class="pb"><div id="pbi"></div></div></header>
+<main>
+<div class="hero"><div><h2>How well do you know prompting?</h2><p>Five short tasks based on Addy Osmani’s “The Prompt Engineering Playbook for Programmers”. Press Check in each task to see your score.</p></div><svg viewBox="0 0 260 180" aria-hidden="true"><rect x="8" y="14" width="170" height="112" rx="12" fill="#fff"/><circle cx="24" cy="30" r="4" fill="#ff6b6b"/><circle cx="38" cy="30" r="4" fill="#ffd166"/><circle cx="52" cy="30" r="4" fill="#4cc38a"/><rect x="22" y="48" width="64" height="8" rx="4" fill="#3a56d4"/><rect x="92" y="48" width="46" height="8" rx="4" fill="#c9d3f5"/><rect x="22" y="66" width="110" height="8" rx="4" fill="#c9d3f5"/><rect x="34" y="84" width="84" height="8" rx="4" fill="#c9d3f5"/><rect x="34" y="102" width="52" height="8" rx="4" fill="#be185d"/><rect x="110" y="104" width="120" height="62" rx="14" fill="#3a56d4"/><path d="M126 166l-6 12 18-12z" fill="#3a56d4"/><text x="170" y="145" text-anchor="middle" font-family="monospace" font-size="26" font-weight="700" fill="#fff">&lt;/&gt;</text><path d="M222 22l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffd166"/></svg></div>
+<section id="tf"><h2>1. True or False</h2><p class="sub">Decide if each statement is true or false.</p><div class="list"></div><div class="bar"><button class="btn">Check</button><span class="res"></span></div></section>
+<section id="mc"><h2>2. Multiple Choice</h2><p class="sub">Choose the one correct answer.</p><div class="list"></div><div class="bar"><button class="btn">Check</button><span class="res"></span></div></section>
+<section id="gf"><h2>3. Gap-Fill</h2><p class="sub">Click a word, then click a gap (or drag the word into the gap). Click a filled gap to take the word back. Two words are extra.</p><div class="bank"></div><div class="list"></div><div class="bar"><button class="btn">Check</button><button class="btn ghost">Reset</button><span class="res"></span></div></section>
+<section id="mt"><h2>4. Matching</h2><p class="sub">Tap a term, then tap its description to connect them. Tap a connected item to undo.</p><div class="mt"></div><div class="bar"><button class="btn">Check</button><span class="res"></span></div></section>
+<section id="cw"><h2>5. Crossword</h2><p class="sub">Type letters into the squares. Click a clue to jump to its word. Click a square again to switch between across and down.</p><div class="gw"><div class="grid"></div></div><div class="clues"><div><h3>Across</h3><div id="cla"></div></div><div><h3>Down</h3><div id="cld"></div></div></div><div class="bar"><button class="btn">Check</button><button class="btn ghost">Reset</button><span class="res"></span></div></section>
+<div class="bar"><button class="btn ghost" id="resetAll">Start over</button></div>
+</main>
+<script>
+const TF=[
+["A good debugging prompt states expected behavior, actual behavior, and an example input.",true],
+["Asking the AI to “act as” a certain role can change the style and depth of its answer.",true],
+["The AI already knows your project well, even if you give it no context.",false],
+["After an AI-generated refactor, you should still run tests or try sample inputs.",true],
+["The article recommends asking for a whole large feature in one single prompt.",false],
+["If the AI’s answer is wrong, you should send exactly the same prompt again.",false]];
+const MC=[
+["Why does a prompt like “Why isn’t my function working?” give a poor answer?",["The question is too long","It lacks context and specifics, so the AI can only guess","The AI cannot answer questions about code","It does not contain a greeting"],1],
+["Why does the article recommend breaking a complex task into smaller prompts?",["Because the AI can only read short messages","Because it saves money","Because responses stay focused and easier to check","Because the AI refuses long requests"],2],
+["What is the problem with the prompt “Refactor this code” without any details?",["It is too polite","It is too open-ended: the AI does not know what “better” means for you","It is illegal in most countries","It makes the AI forget the code"],1],
+["What is “few-shot prompting”?",["Sending many short prompts quickly","Showing the AI an example of the pattern to follow","Asking the AI to guess the answer","Limiting the AI to a few words"],1],
+["What does the article suggest if a conversation thread is stuck and confused?",["Keep repeating the same prompt","Switch to a different programming language","Start a new session with a refined prompt","Stop using AI tools"],2]];
+const GF=[
+["Vague prompts lead to ","generic"," answers."],
+["The AI saves you from writing ","boilerplate"," code, so you can focus on the custom logic."],
+["Building features with AI is all about incremental development and prompt ","refinement","."],
+["Prompt engineering is an ","iterative"," dialogue, not a one-shot deal."],
+["Give the AI enough ","context"," about your project, or it will have to guess."]];
+const BANK=["generic","split","senior","iterative","context","boilerplate","refinement"];
+const MT=[["Rubber duck debugging","Asking the AI to walk through the code line by line"],
+["Few-shot prompting","Showing an example of the pattern to follow"],
+["Role-play prompt","Asking the AI to “act as” a senior developer"],
+["Overloaded prompt","Asking for too many things at once"],
+["Vague success criteria","Saying “make it faster” without a metric"],
+["Minimal reproducible example","A small snippet that still triggers the bug"]];
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const CW=[
+{w:"SCAFFOLD",r:0,c:7,d:"d",t:"to create a basic structure that can be developed further"},
+{w:"CONSTRAIN",r:1,c:9,d:"d",t:"to limit or restrict something"},
+{w:"REFACTOR",r:3,c:12,d:"d",t:"to change the structure of code without changing its behaviour"},
+{w:"DOCSTRING",r:5,c:5,d:"d",t:"a text string in source code that describes a function, class or module"},
+{w:"FETCHING",r:5,c:14,d:"d",t:"the process of obtaining data from a source"},
+{w:"BOILERPLATE",r:6,c:4,d:"a",t:"standard code that is repeatedly used as a starting point"},
+{w:"PROMPT",r:9,c:0,d:"a",t:"an instruction or request given to an AI system"}];
+const score={tf:0,mc:0,gf:0,mt:0,cw:0},max={tf:TF.length,mc:MC.length,gf:GF.length,mt:MT.length,cw:CW.length};
+function upd(id,n){score[id]=n;$('#'+id+' .res').textContent=n+' / '+max[id];
+ const s=Object.values(score).reduce((a,b)=>a+b,0),m=Object.values(max).reduce((a,b)=>a+b,0);$('#total').textContent=s+' / '+m;$('#pbi').style.width=(100*s/m)+'%'}
+function build(){
+ Object.keys(score).forEach(k=>{score[k]=0;$('#'+k+' .res').textContent=''});
+ $('#total').textContent='0 / '+Object.values(max).reduce((a,b)=>a+b,0);$('#pbi').style.width='0%';
+ // TF
+ const tf=$('#tf .list');tf.innerHTML='';
+ TF.forEach(([t],i)=>{const d=document.createElement('div');d.className='q tf';d.innerHTML='<p>'+t+'</p><div class="opts"><button class="opt" data-v="true">True</button><button class="opt" data-v="false">False</button></div>';
+  $$('.opt',d).forEach(b=>b.onclick=()=>{$$('.opt',d).forEach(x=>x.className='opt');b.classList.add('sel')});tf.append(d)});
+ // MC
+ const mc=$('#mc .list');mc.innerHTML='';
+ MC.forEach(([q,o],i)=>{const d=document.createElement('div');d.className='q';d.innerHTML='<p>'+q+'</p><div class="opts"></div>';
+  o.forEach((t,j)=>{const b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(97+j)+') '+t;b.dataset.i=j;
+   b.onclick=()=>{$$('.opt',d).forEach(x=>x.className='opt');b.classList.add('sel')};$('.opts',d).append(b)});mc.append(d)});
+ // GF
+ const bank=$('#gf .bank');bank.innerHTML='';selTile=null;
+ shuffle(BANK).forEach(w=>{const t=document.createElement('button');t.className='tile';t.textContent=w;t.draggable=true;
+  t.onclick=()=>{$$('.tile').forEach(x=>x.classList.remove('picked'));if(selTile===t){selTile=null}else{selTile=t;t.classList.add('picked')}};
+  t.ondragstart=e=>{selTile=t;e.dataTransfer.setData('text/plain',w)};bank.append(t)});
+ const gl=$('#gf .list');gl.innerHTML='';
+ GF.forEach(([a,w,z])=>{const d=document.createElement('div');d.className='gs';d.append(a);
+  const bl=document.createElement('span');bl.className='blank';bl.dataset.ans=w;bl.tabIndex=0;
+  bl.onclick=()=>{if(bl.tile){release(bl)}else if(selTile){place(selTile,bl)}};
+  bl.ondragover=e=>{e.preventDefault();bl.classList.add('over')};bl.ondragleave=()=>bl.classList.remove('over');
+  bl.ondrop=e=>{e.preventDefault();bl.classList.remove('over');if(selTile){if(bl.tile)release(bl);place(selTile,bl)}};
+  d.append(bl,z);gl.append(d)});
+ // MT
+ mtState={L:null,pairs:{}};renderMT();buildCW();
+}
+let selTile=null,mtState;
+function place(t,bl){if(bl.tile)return;bl.tile=t;bl.textContent=t.textContent;bl.className='blank filled';t.classList.remove('picked');t.classList.add('used');selTile=null}
+function release(bl){bl.tile.classList.remove('used');bl.tile=null;bl.textContent='';bl.className='blank'}
+const nb=n=>{const s=document.createElement('span');s.className='nb c'+n;s.textContent=n+1;return s};
+function renderMT(res){
+ const box=$('#mt .mt');box.innerHTML='';const cl=document.createElement('div'),cr=document.createElement('div');cl.className=cr.className='mcol';cl.innerHTML='<div class="mh">Terms</div>';cr.innerHTML='<div class="mh">'+(mtState.L!==null?'Now tap the matching description':'Descriptions')+'</div>';box.append(cl,cr);
+ const R=mtState.R||(mtState.R=shuffle(MT.map((m,i)=>i)));
+ const colorOf={};Object.keys(mtState.pairs).forEach(l=>{colorOf['L'+l]=colorOf['R'+mtState.pairs[l]]=(+l)%6});
+ // interleave rows: left i with right R[i]
+ MT.forEach((m,i)=>{
+  const l=document.createElement('button'),r=document.createElement('button');
+  l.className='opt';l.textContent=m[0];r.className='opt';r.textContent=MT[R[i]][1];
+  const lk='L'+i,rk='R'+R[i];
+  if(lk in colorOf)l.classList.add('c'+colorOf[lk]);if(rk in colorOf)r.classList.add('c'+colorOf[rk]);
+  l.prepend(nb(i%6));if(rk in colorOf)r.prepend(nb(colorOf[rk]));
+  if(mtState.L===i)l.classList.add('pick');
+  if(res){const okp=mtState.pairs[i]===i;if(mtState.pairs[i]!==undefined)l.classList.add(okp?'ok':'bad');
+   const owner=Object.keys(mtState.pairs).find(k=>mtState.pairs[k]===R[i]);if(owner!==undefined)r.classList.add(+owner===R[i]?'ok':'bad')}
+  l.onclick=()=>{if(i in mtState.pairs){delete mtState.pairs[i];mtState.L=null}else mtState.L=(mtState.L===i?null:i);renderMT()};
+  r.onclick=()=>{const own=Object.keys(mtState.pairs).find(k=>mtState.pairs[k]===R[i]);
+   if(own!==undefined){delete mtState.pairs[own]}else if(mtState.L!==null){mtState.pairs[mtState.L]=R[i];mtState.L=null}renderMT()};
+  cl.append(l);cr.append(r)});
+}
+// Checks
+$('#tf .btn').onclick=()=>{let n=0;$$('#tf .q').forEach((d,i)=>{$$('.opt',d).forEach(b=>{b.classList.remove('ok','bad');
+  const v=String(TF[i][1]);if(b.dataset.v===v)b.classList.add('ok');else if(b.classList.contains('sel'))b.classList.add('bad');
+  if(b.classList.contains('sel')&&b.dataset.v===v)n++})});upd('tf',n)};
+$('#mc .btn').onclick=()=>{let n=0;$$('#mc .q').forEach((d,i)=>{$$('.opt',d).forEach(b=>{const sel=b.classList.contains('sel');b.classList.remove('ok','bad');
+  if(+b.dataset.i===MC[i][2]){b.classList.add('ok');if(sel)n++}else if(sel)b.classList.add('bad')})});upd('mc',n)};
+$('#gf .btn').onclick=()=>{let n=0;$$('#gf .blank').forEach(b=>{if(!b.tile){b.classList.add('bad');return}
+  if(b.tile.textContent===b.dataset.ans){b.classList.add('ok');n++}else b.classList.add('bad')});upd('gf',n)};
+$('#gf .btn.ghost').onclick=()=>{$$('#gf .blank').forEach(b=>{if(b.tile)release(b)});$('#gf .res').textContent='';upd('gf',0);$('#gf .res').textContent=''};
+$('#mt .btn').onclick=()=>{let n=0;Object.keys(mtState.pairs).forEach(k=>{if(+k===mtState.pairs[k])n++});renderMT(true);upd('mt',n)};
+let cwCells={},cwDir='a',cwLast=null;
+function cwPos(x,i){return [x.r+(x.d==='d'?i:0),x.c+(x.d==='a'?i:0)]}
+function cwStep(cell,s){const nx=cwCells[(cell.r+(cwDir==='d'?s:0))+','+(cell.c+(cwDir==='a'?s:0))];if(nx)nx.inp.focus();return nx}
+function buildCW(){
+ const g=$('#cw .grid');g.innerHTML='';cwCells={};cwLast=null;
+ CW.forEach(x=>[...x.w].forEach((ch,i)=>{const [r,c]=cwPos(x,i),k=r+','+c;(cwCells[k]=cwCells[k]||{ch,r,c,w:{}}).w[x.d]=x}));
+ let n=0;
+ for(let r=0;r<14;r++)for(let c=0;c<15;c++){
+  const ws=CW.filter(x=>x.r===r&&x.c===c);if(ws.length){n++;ws.forEach(x=>x.n=n)}
+  const d=document.createElement('div');d.className='cwc';const cell=cwCells[r+','+c];
+  if(cell){const inp=document.createElement('input');inp.autocomplete='off';inp.setAttribute('aria-label','Crossword square, row '+(r+1)+' column '+(c+1));cell.inp=inp;
+   inp.onfocus=()=>{if(!cell.w[cwDir])cwDir=cell.w.a?'a':'d'};
+   inp.onclick=()=>{if(cwLast===cell&&cell.w.a&&cell.w.d)cwDir=cwDir==='a'?'d':'a';cwLast=cell};
+   inp.oninput=()=>{inp.value=inp.value.replace(/[^a-zA-Z]/g,'').slice(-1).toUpperCase();inp.classList.remove('ok','bad');if(inp.value)cwStep(cell,1)};
+   inp.onkeydown=e=>{const k=e.key;
+    if(k==='Backspace'&&!inp.value){e.preventDefault();const p=cwStep(cell,-1);if(p){p.inp.value='';p.inp.classList.remove('ok','bad')}}
+    const dm={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[k];
+    if(dm){e.preventDefault();const nx=cwCells[(cell.r+dm[0])+','+(cell.c+dm[1])];if(nx){cwDir=dm[0]?'d':'a';nx.inp.focus()}}};
+   d.append(inp);if(ws.length){const s=document.createElement('i');s.textContent=n;d.append(s)}}
+  g.append(d)}
+ ['a','d'].forEach(dir=>{const box=$('#cl'+dir);box.innerHTML='';
+  CW.filter(x=>x.d===dir).sort((a,b)=>a.n-b.n).forEach(x=>{const b=document.createElement('button');b.className='cl';b.innerHTML='<b>'+x.n+'.</b> '+x.t;
+   b.onclick=()=>{cwDir=x.d;cwCells[x.r+','+x.c].inp.focus()};box.append(b)})});
+}
+$('#cw .btn').onclick=()=>{let n=0;
+ Object.values(cwCells).forEach(c=>{c.inp.classList.remove('ok','bad');c.inp.classList.add(c.inp.value===c.ch?'ok':'bad')});
+ CW.forEach(x=>{if([...x.w].every((ch,i)=>{const [r,c]=cwPos(x,i);return cwCells[r+','+c].inp.value===ch}))n++});upd('cw',n)};
+$('#cw .btn.ghost').onclick=()=>{Object.values(cwCells).forEach(c=>{c.inp.value='';c.inp.classList.remove('ok','bad')});upd('cw',0);$('#cw .res').textContent=''};
+$('#resetAll').onclick=()=>{build();scrollTo({top:0,behavior:'smooth'})};
+build();
+</script>
+</body>
+</html>
